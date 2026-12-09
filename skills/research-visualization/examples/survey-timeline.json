@@ -1,0 +1,28 @@
+{
+  "type": "survey-timeline",
+  "title": "Example Research Timeline",
+  "subtitle": "Fictional works grouped by mechanism",
+  "expanded_year": 2026,
+  "lanes": [
+    {
+      "name": "Selection",
+      "hue": "blue",
+      "events": [
+        {"date": "2023-02-10", "label": "Early selection"},
+        {"date": "2025-08-03", "label": "Adaptive selection"},
+        {"date": "2026-03-06", "label": "Layer budgets"},
+        {"date": "2026-03-06", "label": "Token coverage"},
+        {"date": "2026-08-25", "label": "Range pruning"}
+      ]
+    },
+    {
+      "name": "Representation",
+      "hue": "teal",
+      "events": [
+        {"date": "2024-06-11", "label": "Shared basis"},
+        {"date": "2026-04-04", "label": "Residual encoding"},
+        {"date": "2026-09-10", "label": "Mixed precision"}
+      ]
+    }
+  ]
+}
