@@ -68,25 +68,47 @@ def timeline(f, spec, top):
     return top + 13
 
 
+def taxonomy_group(group, x, top, right, headings, chips):
+    """Lay out one branch and return the bottom of its content."""
+    name = group["name"]
+    if x + tw(name, 8, 700) > right:
+        raise ValueError(f"Taxonomy heading too wide at this depth: {name}")
+    headings.append((x, top + 10, name))
+    if ("children" in group) == ("items" in group):
+        raise ValueError(f"Taxonomy group needs exactly one of children or items: {name}")
+    if "children" in group:
+        if not group["children"]:
+            raise ValueError(f"Taxonomy branch has no children: {name}")
+        y = top + 5
+        for child in group["children"]:
+            y = taxonomy_group(child, x + 12, y + 10, right, headings, chips)
+        return y
+
+    left = x
+    y = top + 23
+    for label in group["items"]:
+        width = tw(label, 7) + 7
+        if width > right - left:
+            raise ValueError(f"Taxonomy item too wide at this depth: {label}")
+        if x + width > right:
+            x, y = left, y + 15
+        chips.append((x, y, label))
+        x += width + 4
+    return y
+
+
 def taxonomy(f, spec, top):
     for i, group in enumerate(spec["groups"]):
         hue = group.get("hue", HUES[i % len(HUES)])
         wash = C(hue, "wash")
-        x, y = 12, top + 23
-        positions = []
-        for label in group["items"]:
-            width = tw(label, 7) + 7
-            if width > f.W - 24:
-                raise ValueError(f"Item too wide: {label}")
-            if x + width > f.W - 12:
-                x, y = 12, y + 15
-            positions.append((x, y, label))
-            x += width + 4
-        f.rect(5, top, f.W - 10, y + 10 - top, wash, rx=4)
-        f.text(12, top + 10, group["name"], 8, C(hue, "ink"), 700, bg=wash)
-        for x, y, label in positions:
+        headings, chips = [], []
+        bottom = taxonomy_group(group, 12, top, f.W - 12, headings, chips)
+        f.rect(5, top, f.W - 10, bottom + 10 - top, wash, rx=4)
+        for x, y, name in headings:
+            f.text(x, y, name, 8, C(hue, "ink"), 700, bg=wash)
+        for x, y, label in chips:
             f.chip(x, y, label, h=11, size=7, padx=3.5, stroke=C(hue), color=C(hue, "ink"))
-        top = y + 14
+        top = bottom + 14
     return top
 
 

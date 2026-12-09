@@ -1,0 +1,21 @@
+{
+  "type": "taxonomy",
+  "title": "State compression by recovery contract",
+  "subtitle": "Fictional methods for a fixed source representation",
+  "groups": [
+    {
+      "name": "Compression",
+      "hue": "blue",
+      "children": [
+        {"name": "Lossless", "items": ["Exact byte coding"]},
+        {
+          "name": "Lossy",
+          "children": [
+            {"name": "Numerical precision reduction", "items": ["Fixed low-bit groups", "High-precision residual window"]},
+            {"name": "Fewer retained units", "items": ["Delete stale entries", "Merge selected entries"]}
+          ]
+        }
+      ]
+    }
+  ]
+}

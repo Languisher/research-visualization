@@ -22,7 +22,7 @@ Map how methods remove, merge, or replace experts. Follow the relevant citations
 record where each result comes from, and export a clickable timeline and reading map.
 ```
 
-If you already have the data, ask the skill to plot your list. The [JSON renderer](skills/research-visualization/README.md) runs directly and exports SVG and PNG for timelines, taxonomies, and count heatmaps.
+If you already have the data, ask the skill to plot your list. The [JSON renderer](skills/research-visualization/README.md) exports SVG and PNG for timelines, taxonomies, and count heatmaps. The [grouped timeline example](skills/research-visualization/examples/survey-timeline-grouped.json) shows how to give parent categories and leaf rails their own labels in the figure.
 
 ## Examples
 

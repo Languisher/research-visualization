@@ -8,3 +8,12 @@ The timeline layout and drawing primitives adapt `nssmd/awesome-robot-use-agents
 - **Data boundaries.** Upstream keeps selected works, complete corpus counts, and benchmark data in separate inputs. Preserve these distinctions when adapting a figure and document each count's population. [Upstream data entry point](https://github.com/nssmd/awesome-robot-use-agents/blob/14c547a5968c7c13f0136e6ac57223ca776cb590/scripts/make_figures.py#L56-L73)
 
 Use `fig_taxonomy` for hierarchical classifications, `fig_loop` for data and feedback flows, `fig_rua_grid` for two-axis matrices, and `fig_leaderboard` for paired metric comparisons under one evaluation protocol. [Upstream drawing functions](https://github.com/nssmd/awesome-robot-use-agents/blob/14c547a5968c7c13f0136e6ac57223ca776cb590/scripts/make_figures.py)
+
+| Upstream function | Structure to reuse |
+| --- | --- |
+| `fig_taxonomy` | Classification criteria, category definitions, and representative works |
+| `fig_loop` | Components, forward data flow, and feedback |
+| `fig_rua_grid` | Two independent classification axes |
+| `fig_heatmap`, `fig_benchmarks`, `fig_timeline` | Counts with explicit populations, marginal totals, and date bins |
+| `fig_leaderboard` | Matched metric pairs under one evaluation protocol |
+| `fig_banner`, `fig_repos`, `fig_weights` | Dated snapshots, ranked project lists, and asset inventories |

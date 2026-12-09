@@ -1,0 +1,21 @@
+{
+  "type": "survey-timeline",
+  "title": "Storage Experiments over Time",
+  "subtitle": "Fictional works grouped by system path",
+  "expanded_year": 2026,
+  "groups": [
+    {
+      "name": "Read path",
+      "lanes": [
+        {"name": "Page cache", "hue": "blue", "events": [{"label": "Cold reads", "date": "2024-06-01", "source": "https://example.com/read"}]},
+        {"name": "Read ahead", "hue": "teal", "events": [{"label": "Queue depth", "date": "2026-03-07", "source": "https://example.com/queue"}]}
+      ]
+    },
+    {
+      "name": "Write path",
+      "lanes": [
+        {"name": "Writeback", "hue": "orange", "events": [{"label": "Dirty pages", "date": "2026-05-01", "source": "https://example.com/write"}]}
+      ]
+    }
+  ]
+}

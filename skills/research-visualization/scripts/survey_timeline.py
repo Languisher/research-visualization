@@ -8,12 +8,19 @@ from figkit import C, INK2, YEAR_FILL, tw
 from layout import CH_DY, CH_H, CH_SZ, _hit, place_tags
 
 
-def lane_layout(lane, xpos, left, right):
+CHILD_LABEL_X = 35
+BRANCH_X = 13
+
+
+def lane_layout(lane, xpos, left, right, grouped=False):
     groups = defaultdict(list)
     for paper in lane["events"]:
         day = date.fromisoformat(paper["date"])
         groups[xpos(day)].append((paper["label"], bool(paper.get("code_url"))))
     placed = place_tags(sorted(groups.items()), right, left)
+    if grouped:
+        offsets = [0] + [p[1] for p in placed]
+        return placed, CHILD_LABEL_X, 0, 6 - min(offsets), 6 + max(offsets)
     occupied = []
     for x, dy, start, widths, _, _, _ in placed:
         end = start + sum(widths) + 2.2 * (len(widths) - 1)
@@ -33,17 +40,80 @@ def lane_layout(lane, xpos, left, right):
     raise ValueError("No free space for lane name")
 
 
+def draw_lane(f, lane, y, xpos, left, right, year_edges, parent):
+    grouped = parent is not None
+    placed, label_x, label_dy, above, below = lane_layout(lane, xpos, left, right, grouped)
+    rail = y + above
+    hue = lane["hue"]
+    wash = C(hue, "wash")
+    ink = C(hue, "ink")
+    if grouped:
+        f.add(f'<g class="timeline-lane" aria-label="{escape(lane["name"], quote=True)}">')
+    f.rect(4, y, f.W - 8, above + below, wash, rx=4)
+    for bx in year_edges:
+        f.line(bx, y, bx, y + above + below, "#FFFFFF", 1)
+    if grouped:
+        f.line(BRANCH_X, rail, label_x - 13, rail, INK2, .65)
+        f.icon(lane.get("icon", "layers"), label_x - 12, rail - 4.6, 9.2, ink)
+        f.text(label_x, rail + 2.4, lane["name"], 7.4, ink, 700, bg=wash)
+    else:
+        f.icon(lane.get("icon", "layers"), label_x, rail + label_dy - 4.6, 9.2, ink)
+        f.text(label_x + 12, rail + label_dy + 2.4, lane["name"], 7, ink, 700, "italic", bg=wash)
+    f.line(left, rail, right, rail, C(hue), 2.6)
+    records = {(xpos(date.fromisoformat(e["date"])), e["label"]): e for e in lane["events"]}
+    category = [f"{parent} / {lane['name']}"] if grouped else []
+    for x, dy, start, widths, items, _, on_right in placed:
+        yy = rail + dy
+        edge = start if on_right else start + sum(widths) + 2.2 * (len(widths) - 1)
+        f.poly([(x, rail), (x, yy), (edge, yy)], C(hue), .7)
+        if lane.get("kind") == "benchmark":
+            f.diamond(x, rail, 3.2, "#FFFFFF", C(hue), 1.1)
+        else:
+            f.circle(x, rail, 2.4, "#FFFFFF", C(hue), 1.2)
+            f.circle(x, rail, 1.1, C(hue))
+        for (name, filled), width in zip(items, widths):
+            f.chip(start, yy, name, h=CH_H, size=CH_SZ, padx=2.6,
+                   fill=C(hue, "solid") if filled else "#FFFFFF", stroke=C(hue), sw=.6,
+                   color="#FFFFFF" if filled else ink, weight=700 if filled else 400)
+            paper = records[x, name]
+            if paper.get("source"):
+                url = escape(paper["source"], quote=True)
+                detail = escape(" · ".join(filter(None, [paper["date"], paper.get("title", name),
+                                                      paper.get("mechanism"), *category])))
+                f.add(f'<a href="{url}" xlink:href="{url}" aria-label="{detail}"><title>{detail}</title>'
+                      f'<rect x="{start}" y="{yy-CH_H/2}" width="{width}" height="{CH_H}" '
+                      'fill="transparent" pointer-events="all"/></a>')
+            start += width + 2.2
+    if grouped:
+        f.add("</g>")
+    return y + (above + below + 1.8), rail
+
+
 def survey_timeline(f, spec, top):
-    events = [e for lane in spec["lanes"] for e in lane["events"]]
-    days = [date.fromisoformat(e["date"]) for e in events]
+    grouped = "groups" in spec
+    if grouped == ("lanes" in spec):
+        raise ValueError("Provide either groups or lanes")
+    groups = spec["groups"] if grouped else [{"lanes": spec["lanes"]}]
+    if grouped and (not groups or any(not group["lanes"] for group in groups)):
+        raise ValueError("Each timeline group must contain lanes")
+    lanes = [lane for group in groups for lane in group["lanes"]]
+    days = [date.fromisoformat(e["date"]) for lane in lanes for e in lane["events"]]
     first = min(d.year for d in days)
     year = spec["expanded_year"]
     if max(days).year > year or first >= year:
         raise ValueError("Choose an expanded year after the first year and covering all events")
     left, right = 10, f.W - 10
+    if grouped:
+        label_end = max(CHILD_LABEL_X + max(tw(lane["name"], 7.4, 700) for lane in lanes),
+                        24 + tw("Papers per month", 7, 700, "italic"),
+                        24 + tw(f"{len(days)} selected works", 5.8))
+        left = label_end + 10
+        if left >= right:
+            raise ValueError("Lane names leave no room for date tracks")
     split = (left + right) / 2
     past = (split - left) / (year - first)
     month = (right - split) / 12
+    year_edges = [left + past * (yr - first) for yr in range(first + 1, year + 1)]
 
     def xpos(d):
         fraction = (d.day - 1) / monthrange(d.year, d.month)[1]
@@ -77,52 +147,30 @@ def survey_timeline(f, spec, top):
             lx -= 3.4
         lx -= 9
     y = top + 4
-    for lane in spec["lanes"]:
-        placed, start, dy, above, below = lane_layout(lane, xpos, left, right)
-        rail = y + above
-        hue = lane["hue"]
-        wash = C(hue, "wash")
-        ink = C(hue, "ink")
-        f.rect(4, y, f.W - 8, above + below, wash, rx=4)
-        for yr in range(first + 1, year + 1):
-            bx = left + past * (yr - first)
-            f.line(bx, y, bx, y + above + below, "#FFFFFF", 1)
-        f.icon(lane.get("icon", "layers"), start, rail + dy - 4.6, 9.2, ink)
-        f.text(start + 12, rail + dy + 2.4, lane["name"], 7, ink, 700, "italic", bg=wash)
-        f.line(left, rail, right, rail, C(hue), 2.6)
-        records = {(xpos(date.fromisoformat(e["date"])), e["label"]): e for e in lane["events"]}
-        for x, dy, start, widths, items, _, on_right in placed:
-            yy = rail + dy
-            edge = start if on_right else start + sum(widths) + 2.2 * (len(widths) - 1)
-            f.poly([(x, rail), (x, yy), (edge, yy)], C(hue), .7)
-            if lane.get("kind") == "benchmark":
-                f.diamond(x, rail, 3.2, "#FFFFFF", C(hue), 1.1)
-            else:
-                f.circle(x, rail, 2.4, "#FFFFFF", C(hue), 1.2)
-                f.circle(x, rail, 1.1, C(hue))
-            for (name, filled), width in zip(items, widths):
-                f.chip(start, yy, name, h=CH_H, size=CH_SZ, padx=2.6,
-                       fill=C(hue, "solid") if filled else "#FFFFFF", stroke=C(hue), sw=.6,
-                       color="#FFFFFF" if filled else ink, weight=700 if filled else 400)
-                paper = records[x, name]
-                if paper.get("source"):
-                    url = escape(paper["source"], quote=True)
-                    detail = escape(" · ".join(filter(None, [paper["date"], paper.get("title", name), paper.get("mechanism")])))
-                    f.add(f'<a href="{url}" xlink:href="{url}" aria-label="{detail}"><title>{detail}</title>'
-                          f'<rect x="{start}" y="{yy-CH_H/2}" width="{width}" height="{CH_H}" '
-                          'fill="transparent" pointer-events="all"/></a>')
-                start += width + 2.2
-        y += above + below + 1.8
+    for group in groups:
+        parent = group["name"] if grouped else None
+        if grouped:
+            f.add(f'<g class="timeline-group" aria-label="{escape(parent, quote=True)}">')
+            band = C("slate", "solid")
+            f.rect(4, y, f.W - 8, 15, band, rx=3)
+            f.text(10, y + 10.1, parent, 8.4, "#FFFFFF", 700, bg=band)
+            spine_top = y + 15
+            y = spine_top + 1.8
+        for lane in group["lanes"]:
+            y, rail = draw_lane(f, lane, y, xpos, left, right, year_edges, parent)
+        if grouped:
+            f.line(BRANCH_X, spine_top, BRANCH_X, rail, INK2, .65)
+            f.add("</g>")
+            y += 3
 
     counts = Counter((d.year, d.month) for d in days)
     wash = C("slate", "wash")
     f.rect(4, y, f.W - 8, 44, wash, rx=4)
-    for yr in range(first + 1, year + 1):
-        bx = left + past * (yr - first)
+    for bx in year_edges:
         f.line(bx, y, bx, y + 44, "#FFFFFF", 1)
-    f.icon("doc", left + 2, y + 4, 9, C("slate", "ink"))
-    f.text(left + 14, y + 11, "Papers per month", 7, C("slate", "ink"), 700, "italic", bg=wash)
-    f.text(left + 14, y + 19, f"{len(days)} selected works", 5.8, INK2, bg=wash)
+    f.icon("doc", 12, y + 4, 9, C("slate", "ink"))
+    f.text(24, y + 11, "Papers per month", 7, C("slate", "ink"), 700, "italic", bg=wash)
+    f.text(24, y + 19, f"{len(days)} selected works", 5.8, INK2, bg=wash)
     base, axis = y + 40, y + 47
     peak = max(counts.values())
     for yr in range(first, year + 1):
