@@ -334,10 +334,33 @@ class Fig:
         return x0, x0 + w
 
     def title(self, title, sub=None, x=6.0, y=13.0):
-        self.text(x, y, title, 9.8, INK, 700)
+        lines = wrap(title, 9.8, self.W - 2 * x, 700)
+        for i, line in enumerate(lines):
+            self.text(x, y + 11 * i, line, 9.8, INK, 700)
+        y += 11 * (max(1, len(lines)) - 1)
         if sub:
-            self.text(x, y + 10.2, sub, 6.5, INK2, 400, "italic")
-        return y + (17.5 if sub else 8)
+            lines = wrap(sub, 6.5, self.W - 2 * x, 400, "italic")
+            for i, line in enumerate(lines):
+                self.text(x, y + 10.2 + 8.5 * i, line, 6.5, INK2, 400, "italic")
+            return y + 17.5 + 8.5 * (max(1, len(lines)) - 1)
+        return y + 8
+
+    def event_link(self, x, y, width, height, event, category=None):
+        record = event.record
+        precision = f" ({event.precision} only)" if event.precision != "day" else ""
+        detail = " · ".join(filter(None, [event.source_date + precision,
+                         record.get("title") or record["label"], event.status.capitalize(),
+                         record.get("mechanism"), category]))
+        source = record.get("source")
+        attrs = (f' data-work-id="{esc(event.id)}" data-date="{esc(event.source_date)}"'
+                 f' data-date-precision="{event.precision}" data-status="{event.status}"'
+                 f' aria-label="{esc(detail)}"')
+        tag = "a" if source else "g"
+        if source:
+            attrs += f' href="{esc(source)}" xlink:href="{esc(source)}"'
+        self.add(f'<{tag}{attrs}><title>{esc(detail)}</title>'
+                 f'<rect x="{_f(x)}" y="{_f(y)}" width="{_f(width)}" height="{_f(height)}"'
+                 f' fill="transparent" pointer-events="all"/></{tag}>')
 
     # output -----------------------------------------------------------
     def _text_paths(self, t, glyphs):
@@ -382,7 +405,9 @@ class Fig:
         if paths:
             for gid, m in sorted(glyphs.items()):
                 defs.append(f'<path id="{gid}" d="{m.outline(gid.split("-", 1)[1])}"/>')
-        ns = ' xmlns:xlink="http://www.w3.org/1999/xlink"' if paths else ""
+        ns = ' xmlns:xlink="http://www.w3.org/1999/xlink"' if paths or any(
+            isinstance(e, str) and "xlink:href=" in e for e in self.els
+        ) else ""
         return (f'<svg xmlns="http://www.w3.org/2000/svg"{ns} width="{pw}" height="{ph}" viewBox="0 0 {_f(self.W)} {vh:.3f}">'
                 f'<defs>{"".join(defs)}</defs><rect x="0" y="0" width="{_f(self.W)}" height="{vh:.3f}" fill="#FFFFFF"/>'
                 + "\n".join(body) + "</svg>"), pw, ph

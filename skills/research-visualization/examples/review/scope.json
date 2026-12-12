@@ -1,0 +1,10 @@
+{
+  "title":"Exact encoding study",
+  "question":"Which encoder preserves every input byte?",
+  "boundary":"Synthetic teaching example. Do not mix with real literature.",
+  "indexes":["openalex"],"searches":["lossless encoding and transfer volume"],"cutoff":"2026-01-31",
+  "taxonomy":[
+    {"path":["Exact"],"axis":"Recovery guarantee","criterion":"Reproduce all input bytes.","boundary":"Rounding fails the byte comparison."},
+    {"path":["Approximate"],"axis":"Recovery guarantee","criterion":"Some inputs return changed values.","boundary":"A lossless secondary codec cannot undo earlier rounding."}
+  ]
+}

@@ -1,5 +1,7 @@
 # Build a taxonomy for systems papers
 
+Encode each taxonomy and its evidence in the [review database](review-workflow.md#classification-experiments-and-exports).
+
 ## Define the boundary
 
 State the research question, reference system, execution stage, and resources included in the comparison. Identify the reference object and its format, such as the original BF16 KV for the same model and sequence, or the INT4 codes entering a lossless codec. Account for work across devices and stages separately.
@@ -11,7 +13,7 @@ Classify a method or an independently evaluated mechanism. Use a stable paper ID
 1. Give each parent one question. Children inherit the parent's conditions. Define the entry criterion for each leaf. Use two sourced methods to show where it differs from its nearest neighbor.
 2. Follow the same state through the operation. Deletion frees capacity, migration changes residency, and skipping a read reduces I/O or compute for that step. They can all use the same importance score. Measure their effects separately. [KV cache optimization taxonomy, Appendix B](https://aclanthology.org/2026.findings-acl.1916.pdf#page=19)
 3. Keep composable properties on separate axes. Record object, action, granularity, signal or budget, timing, representation, precision, residency, execution device, recovery, overhead, and evaluation conditions. PTQ is preparation, INT4 is a representation, and per-channel is granularity. Distinguish an unreported combination from one the backend cannot support. [Quantization survey, sections 2–4](https://arxiv.org/html/2103.13630v3)
-4. Record each action in a hybrid method. For joint optimization, identify the shared budget, control variables, and coupling. For sequential composition, map each action to its own leaf. A timeline may show one primary placement per paper while retaining secondary categories in the comparison table. Count unique IDs for paper counts and state the counting rule for mechanism counts.
+4. Record each action in a hybrid method. Distinguish primary contributions, secondary mechanisms, adopted configurations, baselines, and evaluation roles. For joint optimization, identify the shared budget, control variables, and coupling. For sequential composition, map each action to its own leaf. A timeline may show one primary placement per paper while retaining secondary categories in the comparison table. Count unique IDs for paper counts and state the counting rule for mechanism counts.
 
 ## Classify compression by its recovery contract
 

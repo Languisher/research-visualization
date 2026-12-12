@@ -2,7 +2,7 @@
 
 A skill for turning a seed paper or a reading list into a literature map you can check. Follow citations in both directions, compare what each method actually changes, and keep a source link behind every paper in the timeline.
 
-Use it when you want to understand how a research area developed, find the papers behind a claim, or turn an existing set of references into a figure. The workflow produces paper cards, typed citation links, a coverage note, and figures you can regenerate from structured data.
+Use it when you want to understand how a research area developed, find the papers behind a claim, or turn an existing set of references into a figure. The workflow stores its reading queue and evidence locally so you can resume a review. It exports paper cards, citation links, coverage records, and figures you can regenerate from structured data.
 
 ## Install
 
@@ -12,7 +12,7 @@ In Codex, run:
 $skill-installer install https://github.com/Languisher/research-visualization/tree/main/skills/research-visualization
 ```
 
-Restart Codex after installing. For another Agent Skills client, copy the [skill folder](skills/research-visualization/) into that client's skills directory.
+Restart Codex after installing. For another Agent Skills client, copy the [skill folder](skills/research-visualization/) into that client's skills directory. Install Python and the rendering dependencies using the [setup guide](skills/research-visualization/README.md).
 
 ## Use it
 
@@ -26,15 +26,15 @@ If you already have the data, ask the skill to plot your list. The [JSON rendere
 
 ## Examples
 
-**MoE expert compression over time.** This literature review tracks 185 papers across 18 research tracks, with 2026 expanded by month. It records coverage through December 8, 2026. Individual papers link to their sources in the SVG.
+**MoE expert compression over time.** Seven papers from the review illustrate different ways to change stored weights or choose expert precision at runtime. The axis expands 2026 by month. Each paper label opens its source in the SVG.
 
 [![Multi-track MoE expert compression timeline](docs/examples/timeline.png)](docs/examples/timeline.svg)
 
-**Reading outward from DPMA.** This map shows 19 selected papers. Arrows point from the citing paper to the cited work. Baseline comparisons in DPMA are marked in rose.
+**Selected citations from DPMA.** Read across DPMA's row to find citations and baseline records. A cell can hold multiple pieces of evidence for the same pair. Open the [example explorer](docs/examples/index.html) locally to inspect each record.
 
-[![Selected citation paths through MoE expert compression research](docs/examples/reading-paths.png)](docs/examples/reading-paths.svg)
+[![Selected DPMA citation and baseline evidence](docs/examples/reading-paths.png)](docs/examples/reading-paths.svg)
 
-To follow source links in either figure, download and open the SVG in a browser.
+Download the SVGs and open them in a browser to follow their links. The relation matrix opens the explorer from the same directory. To regenerate both examples, use the [timeline input](docs/examples/timeline.json), [relation input](docs/examples/reading-paths.json), and [example instructions](docs/examples/README.md).
 
 ## Credits
 

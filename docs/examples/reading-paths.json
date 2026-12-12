@@ -1,0 +1,242 @@
+{
+  "question": "Selected DPMA citation and baseline evidence",
+  "cutoff": "2026-12-12",
+  "works": [
+    {
+      "title": "Merge, Then Compress: Demystify Efficient SMoE with Hints from Its Routing Policy",
+      "source": "https://arxiv.org/abs/2310.01334",
+      "version": "v2",
+      "date": "2023-10-02",
+      "id": "2310.01334",
+      "status": "pending",
+      "label": "M-SMoE / MC-SMoE"
+    },
+    {
+      "title": "Efficient Expert Pruning for Sparse Mixture-of-Experts Language Models: Enhancing Performance and Reducing Inference Costs",
+      "source": "https://arxiv.org/abs/2407.00945",
+      "version": "v1",
+      "date": "2024-07-01",
+      "id": "2407.00945",
+      "status": "pending",
+      "label": "EEP"
+    },
+    {
+      "title": "Retraining-Free Merging of Sparse MoE via Hierarchical Clustering",
+      "source": "https://arxiv.org/abs/2410.08589",
+      "version": "v4",
+      "date": "2024-10-11",
+      "id": "2410.08589",
+      "status": "pending",
+      "label": "HC-SMoE"
+    },
+    {
+      "title": "Finding Fantastic Experts in MoEs: A Unified Study for Expert Dropping Strategies and Observations",
+      "source": "https://arxiv.org/abs/2504.05586",
+      "version": "v2",
+      "date": "2025-04-08",
+      "id": "2504.05586",
+      "status": "pending",
+      "label": "Fantastic Experts"
+    },
+    {
+      "title": "DiEP: Adaptive Mixture-of-Experts Compression through Differentiable Expert Pruning",
+      "source": "https://arxiv.org/abs/2509.16105",
+      "version": "v1",
+      "date": "2025-09-19",
+      "id": "2509.16105",
+      "status": "pending",
+      "label": "DiEP"
+    },
+    {
+      "title": "REAP the Experts: Why Pruning Prevails for One-Shot MoE compression",
+      "source": "https://arxiv.org/abs/2510.13999",
+      "version": "v3",
+      "date": "2025-10-15",
+      "id": "2510.13999",
+      "status": "pending",
+      "label": "REAP"
+    },
+    {
+      "title": "REAM: Merging Improves Pruning of Experts in LLMs",
+      "source": "https://arxiv.org/abs/2604.04356",
+      "version": "v1",
+      "date": "2026-04-06",
+      "id": "2604.04356",
+      "status": "pending",
+      "label": "REAM"
+    },
+    {
+      "title": "DPMA: Learning to Compress Mixture-of-Experts Models",
+      "source": "https://arxiv.org/html/2611.27759v1",
+      "version": "v1",
+      "date": "2026-11-20",
+      "id": "2611.27759",
+      "status": "included",
+      "label": "DPMA"
+    }
+  ],
+  "edges": [
+    {
+      "locator": "bib.bib18",
+      "reason": "Original relation log",
+      "source": "2611.27759",
+      "target": "2310.01334",
+      "type": "evaluates baseline",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib18",
+      "version": "2611.27759v1"
+    },
+    {
+      "locator": "bib.bib19",
+      "reason": "Original relation log",
+      "source": "2611.27759",
+      "target": "2407.00945",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib19",
+      "version": "2611.27759v1"
+    },
+    {
+      "locator": "S1/cite-20",
+      "reason": "Reference lead, check context",
+      "source": "2611.27759",
+      "target": "2407.00945",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib19",
+      "version": "v1"
+    },
+    {
+      "locator": "S2.SS0.SSS0.Px3/cite-34",
+      "reason": "Reference lead, check context",
+      "source": "2611.27759",
+      "target": "2407.00945",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib19",
+      "version": "v1"
+    },
+    {
+      "locator": "S2.SS0.SSS0.Px3/cite-42",
+      "reason": "Reference lead, check context",
+      "source": "2611.27759",
+      "target": "2407.00945",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib19",
+      "version": "v1"
+    },
+    {
+      "locator": "bib.bib19",
+      "reason": "Reference lead, check context",
+      "source": "2611.27759",
+      "target": "2407.00945",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib19",
+      "version": "v1"
+    },
+    {
+      "locator": "bib.bib4",
+      "reason": "Original relation log",
+      "source": "2611.27759",
+      "target": "2410.08589",
+      "type": "evaluates baseline",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib4",
+      "version": "2611.27759v1"
+    },
+    {
+      "locator": "bib.bib12",
+      "reason": "Original relation log",
+      "source": "2611.27759",
+      "target": "2504.05586",
+      "type": "evaluates baseline",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib12",
+      "version": "2611.27759v1"
+    },
+    {
+      "locator": "S1/cite-23",
+      "reason": "Reference lead, check context",
+      "source": "2611.27759",
+      "target": "2504.05586",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib12",
+      "version": "v1"
+    },
+    {
+      "locator": "S2.SS0.SSS0.Px1/cite-26",
+      "reason": "Reference lead, check context",
+      "source": "2611.27759",
+      "target": "2504.05586",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib12",
+      "version": "v1"
+    },
+    {
+      "locator": "S2.SS0.SSS0.Px3/cite-39",
+      "reason": "Reference lead, check context",
+      "source": "2611.27759",
+      "target": "2504.05586",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib12",
+      "version": "v1"
+    },
+    {
+      "locator": "S5.SS1.SSS0.Px2/cite-69",
+      "reason": "Reference lead, check context",
+      "source": "2611.27759",
+      "target": "2504.05586",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib12",
+      "version": "v1"
+    },
+    {
+      "locator": "bib.bib12",
+      "reason": "Reference lead, check context",
+      "source": "2611.27759",
+      "target": "2504.05586",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib12",
+      "version": "v1"
+    },
+    {
+      "locator": "bib.bib1",
+      "reason": "Original relation log",
+      "source": "2611.27759",
+      "target": "2509.16105",
+      "type": "evaluates baseline",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib1",
+      "version": "2611.27759v1"
+    },
+    {
+      "locator": "bib.bib15",
+      "reason": "Original relation log",
+      "source": "2611.27759",
+      "target": "2510.13999",
+      "type": "baseline + initializes gates",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib15",
+      "version": "2611.27759v1"
+    },
+    {
+      "locator": "bib.bib13",
+      "reason": "Original relation log",
+      "source": "2611.27759",
+      "target": "2604.04356",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib13",
+      "version": "2611.27759v1"
+    },
+    {
+      "locator": "S2.SS0.SSS0.Px2/cite-32",
+      "reason": "Reference lead, check context",
+      "source": "2611.27759",
+      "target": "2604.04356",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib13",
+      "version": "v1"
+    },
+    {
+      "locator": "bib.bib13",
+      "reason": "Reference lead, check context",
+      "source": "2611.27759",
+      "target": "2604.04356",
+      "type": "bibliography",
+      "url": "https://arxiv.org/html/2611.27759v1#bib.bib13",
+      "version": "v1"
+    }
+  ]
+}

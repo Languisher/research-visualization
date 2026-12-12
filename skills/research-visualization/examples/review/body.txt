@@ -1,0 +1,5 @@
+[section:setup] A fabricated example used only to exercise the review pipeline.
+[section:method] The decoder repeats each consecutive byte by the stored length, preserving the original byte sequence exactly.
+[section:tests] Alternating symbols incur overhead. A shorter title was not predictive of transfer cost.
+[section:references]
+[1] Second synthetic reference with no stable identifier.

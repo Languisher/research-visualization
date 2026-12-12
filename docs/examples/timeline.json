@@ -1,0 +1,115 @@
+{
+  "type": "survey-timeline",
+  "title": "Selected MoE Expert Compression Papers",
+  "expanded_year": 2026,
+  "width": 500,
+  "groups": [
+    {
+      "name": "Per-invocation execution",
+      "lanes": [
+        {
+          "name": "Expert precision selection",
+          "events": [
+            {
+              "id": "2411.01433",
+              "title": "HOBBIT: A Mixed Precision Expert Offloading System for Fast MoE Inference",
+              "label": "HOBBIT",
+              "date": "2024-11-03",
+              "source": "https://arxiv.org/html/2411.01433v2",
+              "status": "included",
+              "code_url": ""
+            },
+            {
+              "id": "2512.04476",
+              "title": "Context-Aware Mixture-of-Experts Inference on CXL-Enabled GPU–NDP Systems",
+              "label": "GPU-NDP",
+              "date": "2025-12-04",
+              "source": "https://arxiv.org/html/2512.04476v1",
+              "status": "included",
+              "code_url": ""
+            },
+            {
+              "id": "2611.33981",
+              "title": "MixMoMo: Accelerating Extra–Large MoE Inference with Mixed–Precision GPU–NPU Execution on Mobile Devices",
+              "label": "MixMoMo",
+              "date": "2026-11-25",
+              "source": "https://arxiv.org/html/2611.33981v1",
+              "status": "included",
+              "code_url": ""
+            }
+          ],
+          "hue": "blue"
+        }
+      ]
+    },
+    {
+      "name": "Stored model representation / Approximate recovery / Independent parameters",
+      "lanes": [
+        {
+          "name": "Expert removal",
+          "events": [
+            {
+              "id": "2611.27759",
+              "title": "DPMA: Learning to Compress Mixture-of-Experts Models",
+              "label": "DPMA",
+              "date": "2026-11-20",
+              "source": "https://arxiv.org/html/2611.27759v1",
+              "status": "included",
+              "code_url": ""
+            }
+          ],
+          "hue": "teal"
+        }
+      ]
+    },
+    {
+      "name": "Stored model representation / Approximate recovery / Numeric precision",
+      "lanes": [
+        {
+          "name": "Nested quantization",
+          "events": [
+            {
+              "id": "2512.12990",
+              "title": "SliceMoE: Bit-Sliced Expert Caching under Miss-Rate Constraints for Efficient MoE Inference",
+              "label": "SliceMoE",
+              "date": "2025-12-15",
+              "source": "https://arxiv.org/html/2512.12990v5",
+              "status": "included",
+              "code_url": ""
+            },
+            {
+              "id": "2611.03173",
+              "title": "PagedMoE: Cross-Precision Expert Caching for Token-Level Dynamic Precision in SSD-Resident MoE Inference",
+              "label": "PagedMoE",
+              "date": "2026-11-02",
+              "source": "https://arxiv.org/html/2611.03173v1",
+              "status": "included",
+              "code_url": ""
+            }
+          ],
+          "hue": "orange"
+        }
+      ]
+    },
+    {
+      "name": "Stored model representation / Exact recovery",
+      "lanes": [
+        {
+          "name": "Reversible byte coding",
+          "events": [
+            {
+              "id": "2611.27604",
+              "title": "IsoMoE: Placement-Invariant Hybrid CPU-GPU MoE Inference with Lossless 12-bit Experts",
+              "label": "IsoMoE",
+              "date": "2026-11-20",
+              "source": "https://arxiv.org/html/2611.27604v1",
+              "status": "included",
+              "code_url": ""
+            }
+          ],
+          "hue": "pink"
+        }
+      ]
+    }
+  ]
+}

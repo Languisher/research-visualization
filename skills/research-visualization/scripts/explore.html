@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research evidence explorer</title>
+<style>
+:root { color-scheme: light; --paper:#f5f4ed; --white:#fffefa; --ink:#172e37; --quiet:#52676b;
+  --line:#d5ded7; --teal:#17645f; --wash:#e1eee8; --warn:#923f25; font: 15px/1.5 system-ui,sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:var(--paper); }
+a { color:var(--teal); text-underline-offset:.2em; }
+a:hover { color:#0a4b46; }
+button,select,input { font:inherit; }
+button,select { color:var(--ink); background:var(--white); border:1px solid var(--line); cursor:pointer; }
+button:hover,select:hover { background:var(--wash); }
+:focus-visible { outline:3px solid #ae5921; outline-offset:2px; }
+.skip { position:absolute; top:-100px; left:12px; }
+.skip:focus { top:12px; z-index:20; padding:.4rem; background:var(--white); }
+header { background:#14363a; color:#f6faf3; padding:2.4rem max(1.25rem,calc((100vw - 1500px)/2)) 2rem; }
+.masthead { color:#b5d4cb; margin:0 0 .7rem; font-size:.84rem; font-weight:690; letter-spacing:.075em; }
+h1,h2 { font-family:Georgia,serif; font-weight:500; line-height:1.13; }
+h1 { margin:.3rem 0 1rem; max-width:1100px; font-size:clamp(2rem,4vw,3.8rem); }
+header p:last-child { color:#deebe6; margin-bottom:0; }
+nav { display:flex; flex-wrap:wrap; gap:.3rem 1.65rem; background:var(--white);
+  border-bottom:1px solid var(--line); padding:.75rem max(1.25rem,calc((100vw - 1500px)/2)); }
+nav a { font-weight:690; }
+main { width:min(calc(100% - 2.5rem),1500px); margin:auto; }
+section { margin:2.45rem 0 3.25rem; scroll-margin-top:1rem; }
+h2 { font-size:2rem; margin:0 0 .55rem; }
+h3 { margin:.3rem 0 .65rem; font-size:1.05rem; }
+h4 { margin:0 0 .25rem; font-size:1rem; }
+p { margin:.35rem 0 .8rem; }
+.muted { color:var(--quiet); font-size:.89rem; }
+.section-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.5rem; }
+.panel { background:var(--white); min-width:0; border:1px solid var(--line); border-radius:12px; padding:1rem; }
+.network-layout { display:grid; align-items:start; grid-template-columns:minmax(168px,1fr) minmax(0,3fr) minmax(260px,1.55fr); gap:.85rem; }
+.controls, .figure { min-width:0; }
+.controls input,.controls select { width:100%; min-width:0; border:1px solid #aebdb6; background:#fff;
+  border-radius:6px; padding:.52rem .6rem; margin:.2rem 0 .7rem; }
+.controls label { display:block; font-size:.83rem; font-weight:650; }
+#works { max-height:430px; overflow:auto; }
+.work { display:block; width:100%; text-align:left; border:0; border-bottom:1px solid var(--line);
+  padding:.55rem .35rem; background:transparent; overflow-wrap:anywhere; }
+.work[aria-current="true"] { color:#0d493b; font-weight:700; background:var(--wash); }
+.work small { display:block; color:var(--quiet); }
+.figure { padding:0; overflow:hidden; }
+.matrix-scroll { overflow:auto; max-height:560px; min-height:340px; }
+.matrix-scroll svg { display:block; margin-top:-86px; }
+.matrix-scroll .static-heading { display:none; }
+.matrix-scroll svg a { transition:opacity .15s; }
+.matrix-scroll svg a.dim { opacity:.15; }
+.matrix-scroll svg a.active rect { stroke:#172e37; stroke-width:1.5; }
+.matrix-scroll svg a.active text { font-weight:750; fill:#105f54; }
+#inspector { min-height:190px; max-height:560px; overflow:auto; scroll-margin-top:1rem; overflow-wrap:anywhere; }
+.two-columns { display:grid; grid-template-columns:minmax(200px,1fr) minmax(0,2fr); gap:.85rem; align-items:start; }
+.nav-tree { padding-left:1rem; margin:.15rem 0 .35rem; list-style:none; }
+.nav-tree button { text-align:left; border:0; background:transparent; border-radius:4px; padding:.28rem .4rem; }
+.nav-tree button[aria-current="true"] { font-weight:690; background:var(--wash); }
+.badge { display:inline-block; font-size:.79rem; padding:.16rem .45rem; border-radius:.25rem;
+  font-weight:620; background:#e9efec; color:#27534c; }
+.record { padding:.64rem 0; border-bottom:1px solid var(--line); }
+.record:last-child { border-bottom:0; }
+.record p { margin:.24rem 0; }
+.relation-title { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .4rem; margin-bottom:.2rem; }
+dl { margin:.55rem 0; display:grid; grid-template-columns:max-content minmax(0,1fr); gap:.3rem 1rem; }
+dt { color:var(--quiet); font-weight:620; font-size:.88rem; }
+dd { margin:0; overflow-wrap:anywhere; }
+details { margin:.62rem 0; border-top:1px solid var(--line); padding-top:.45rem; }
+summary { cursor:pointer; font-weight:650; }
+.table-scroll { overflow:auto; }
+table { width:100%; border-collapse:collapse; text-align:left; }
+th,td { border-bottom:1px solid var(--line); padding:.52rem .65rem; vertical-align:top; }
+th { font-size:.84rem; background:#f0f3ed; }
+td { font-size:.9rem; }
+.gap button { border-radius:4px; text-align:left; padding:.4rem .55rem; white-space:nowrap; }
+.gap [data-status="unsearched"] { background:#efefeb; }
+.gap [data-status="pending"] { background:#fff1ce; }
+.gap [data-status="not_found"] { background:#e2eef5; }
+.gap [data-status="incompatible"] { background:#f4dfdf; }
+.gap [data-status="observed"] { background:#dfefe4; }
+.gap button[aria-current="true"] { outline:2px solid var(--teal); }
+.result-controls { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-bottom:.65rem; }
+.result-controls select { padding:.38rem; border-radius:4px; }
+#reversals { max-height:340px; overflow:auto; margin-bottom:.75rem; }
+.warning { border-inline-start:3px solid #bd6d46; background:#fbf0e5; margin:.4rem 0; padding:.55rem .75rem; }
+.warning strong { color:var(--warn); }
+.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+footer { margin:1.2rem auto 2rem; color:var(--quiet); font-size:.86rem; }
+@media (max-width: 1070px) {
+  .network-layout { grid-template-columns:minmax(150px,1fr) minmax(0,3fr); }
+  #inspector { grid-column:1/-1; }
+}
+@media (max-width: 660px) {
+  main { width:calc(100% - 1.5rem); }
+  .network-layout,.two-columns { grid-template-columns:minmax(0,1fr); }
+  #works { max-height:175px; }
+  .matrix-scroll { max-height:370px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#network">Skip to research evidence</a>
+<header>
+<p class="masthead">Research evidence explorer</p>
+<h1><!--QUESTION--></h1>
+<p>Through <!--CUTOFF--> · <!--WORKS--> works in the snapshot · <!--EDGES--> directed relation records</p>
+</header>
+<nav aria-label="Explorer sections">
+<a href="#network">Relation network</a>
+<a href="#taxonomy">Mechanisms</a>
+<a href="#gaps">Evidence gaps</a>
+<a href="#results">Matched results</a>
+</nav>
+<main>
+<section id="network" aria-labelledby="network-title">
+<div class="section-head"><h2 id="network-title">Relation network</h2><a href="network.svg">Open full SVG</a></div>
+<p class="muted">Select a work to see both directions, or a matrix cell to see the records between two works.</p>
+<div class="network-layout">
+  <aside class="panel controls" aria-label="Network controls">
+    <label for="work-search">Find a work</label>
+    <input id="work-search" type="search" placeholder="Title, ID or mechanism" autocomplete="off">
+    <label for="relation-type">Relation evidence</label>
+    <select id="relation-type">
+      <option value="">All relation records</option>
+      <option value="bibliography">Bibliography</option>
+      <option value="intent">Documented intent</option>
+      <option value="unverified">Intent unverified</option>
+    </select>
+    <p class="muted" id="work-count"></p>
+    <div id="works"></div>
+  </aside>
+  <div class="panel figure">
+    <div class="matrix-scroll" tabindex="0" role="region" aria-label="Full adjacency matrix">
+      <!--MATRIX-->
+    </div>
+  </div>
+  <article class="panel" id="inspector" tabindex="-1" aria-live="polite">
+    <h3>Evidence details</h3>
+    <p class="muted">Choose a work or pair in the matrix.</p>
+  </article>
+</div>
+<noscript><p>JavaScript enables detail panels and search. The full SVG is available above.</p></noscript>
+</section>
+<section id="taxonomy" aria-labelledby="taxonomy-title">
+<h2 id="taxonomy-title">Mechanisms</h2>
+<p class="muted">Browse classification paths and inspect the evidence for each mechanism.</p>
+<div class="two-columns">
+  <div class="panel" id="tree"></div>
+  <article class="panel" id="mechanisms" aria-live="polite"></article>
+</div>
+</section>
+<section id="gaps" aria-labelledby="gaps-title">
+<h2 id="gaps-title">Evidence gaps</h2>
+<p class="muted">A negative finding is scoped to the recorded counter-search. Select a cell to inspect its evidence.</p>
+<div class="two-columns">
+  <div class="panel table-scroll" id="gap-matrix"></div>
+  <article class="panel" id="gap-detail" aria-live="polite"></article>
+</div>
+</section>
+<section id="results" aria-labelledby="results-title">
+<div class="section-head"><h2 id="results-title">Matched results</h2><a href="matched-results.json">Open results JSON</a></div>
+<p class="muted">Differences require matching settings and evidence. Reversals describe the reported values. Statistical significance requires a separate analysis.</p>
+<div class="panel">
+  <div class="result-controls" id="result-controls"></div>
+  <div id="reversals"></div>
+  <div class="table-scroll" id="comparisons"></div>
+  <div class="table-scroll" id="observations"></div>
+</div>
+</section>
+<footer>Source links open the cited material when online.</footer>
+</main>
+<script type="application/json" id="evidence-data"><!--DATA--></script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("evidence-data").textContent);
+const workById = new Map(data.works.map(work => [work.id, work]));
+const indexed = new Map(data.works.map(work => [work.id, {outgoing: [], incoming: []}]));
+const paired = new Map();
+const $ = selector => document.querySelector(selector);
+const el = (tag, text, cls) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+};
+const pathText = path => path.join(" › ");
+const pairKey = (source, target) => JSON.stringify([source, target]);
+const workHash = id => "#work/" + encodeURIComponent(id);
+const label = id => workById.get(id).label || workById.get(id).title;
+const setCurrent = (node, current) => node.setAttribute("aria-current", current ? "true" : "false");
+const query = $("#work-search");
+const filter = $("#relation-type");
+const inspector = $("#inspector");
+const matrixLinks = [...document.querySelectorAll(".matrix-scroll svg a[data-work],.matrix-scroll svg a[data-source]")];
+const workSearchable = data.works.map(work => ({
+  id: work.id,
+  text: [work.id, work.label, work.title, work.version, ...(work.mechanisms || []).map(m => pathText(m.path))]
+    .join(" ").toLocaleLowerCase(),
+}));
+let selection = {work: "", pair: []};
+
+function external(url, text) {
+  try {
+    const parsed = new URL(url);
+    if (!["https:", "http:"].includes(parsed.protocol)) return el("span", text);
+    const link = el("a", text);
+    link.href = parsed.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    return link;
+  } catch {
+    return el("span", text);
+  }
+}
+
+function evidenceText(text) {
+  return /^https?:\/\/\S+$/.test(text || "") ? external(text, text) : el("span", text || "No evidence recorded.");
+}
+
+function workLink(id, text = label(id)) {
+  const link = el("a", text);
+  link.href = workHash(id);
+  link.dataset.workLink = id;
+  return link;
+}
+
+function sourceLine(url, locator, version) {
+  const row = el("p", undefined, "muted");
+  if (url) row.append(external(url, "Open source ↗"));
+  row.append(document.createTextNode([url ? "" : "Source unavailable", locator, version || "Version unverified"]
+    .filter((value, index) => value || index === 0).join(" · ")));
+  return row;
+}
+
+function definitions(items) {
+  const list = el("dl");
+  for (const [field, value] of items) {
+    if (value === undefined || value === null || value === "") continue;
+    const desc = el("dd");
+    if (value instanceof Node) desc.append(value);
+    else desc.textContent = typeof value === "object" ? JSON.stringify(value) : value;
+    list.append(el("dt", field), desc);
+  }
+  return list;
+}
+
+for (const edge of data.edges) {
+  indexed.get(edge.source).outgoing.push(edge);
+  indexed.get(edge.target).incoming.push(edge);
+  const key = pairKey(edge.source, edge.target);
+  if (!paired.has(key)) paired.set(key, []);
+  paired.get(key).push(edge);
+}
+
+function edgeCard(edge) {
+  const row = el("div", undefined, "record");
+  const title = el("div", undefined, "relation-title");
+  title.append(workLink(edge.source), el("span", "→"), workLink(edge.target),
+    el("span", edge.group_label, "badge"));
+  row.append(title);
+  if (edge.group === "intent") row.append(el("p", edge.type));
+  else if (edge.type.toLowerCase() !== edge.group_label.toLowerCase()) {
+    row.append(el("p", "Recorded label · " + edge.type, "muted"));
+  }
+  if (edge.reason) row.append(el("p", edge.reason, "muted"));
+  if (edge.asserted_by) row.append(el("p", "Attributed to " + edge.asserted_by, "muted"));
+  row.append(sourceLine(edge.url, edge.locator, edge.version));
+  return row;
+}
+
+function relationList(title, rows) {
+  const section = el("div");
+  const group = filter.value;
+  const display = rows.filter(edge => !group || edge.group === group);
+  const count = group ? display.length + " of " + rows.length : rows.length;
+  section.append(el("h3", title + " (" + count + ")"));
+  if (display.length) section.append(...display.map(edgeCard));
+  else section.append(el("p", "No records in this view.", "muted"));
+  return section;
+}
+
+function mechanismCard(work, mechanism, includeWork) {
+  const row = el("div", undefined, "record");
+  const heading = el("h4");
+  if (includeWork) heading.append(workLink(work.id));
+  else heading.textContent = mechanism.id;
+  row.append(heading);
+  row.append(el("p", pathText(mechanism.path) || "Unclassified", "muted"));
+  row.append(definitions([
+    ["Mechanism", includeWork ? mechanism.id : ""], ["Work status", work.status.replaceAll("_", " ")], ["Role", mechanism.role],
+    ["Object", mechanism.object], ["Signal", mechanism.signal], ["Timing", mechanism.timing],
+    ["Action", mechanism.action], ["Cost", mechanism.cost],
+    ...Object.entries(mechanism.facets || {}),
+  ]));
+  row.append(sourceLine(mechanism.source, mechanism.locator, mechanism.version));
+  return row;
+}
+
+function renderInspector() {
+  inspector.replaceChildren();
+  if (selection.pair.length) {
+    const [source, target] = selection.pair;
+    const heading = el("h3");
+    heading.append(workLink(source), el("span", " → "), workLink(target));
+    inspector.append(heading, relationList("Records for this direction", paired.get(pairKey(source, target)) || []));
+    return;
+  }
+  if (!selection.work) {
+    inspector.append(el("h3", "Evidence details"), el("p", "Choose a work or pair in the matrix.", "muted"));
+    return;
+  }
+  const work = workById.get(selection.work);
+  inspector.append(el("h3", work.title), el("span", work.status.replaceAll("_", " "), "badge"),
+    definitions([["Work ID", work.id], ["Release date", work.date], ["Assessment", work.reason]]),
+    sourceLine(work.source, work.locator, work.version));
+  if (work.card) {
+    inspector.append(definitions([["Question", work.card.research_question], ["Motivation", work.card.motivation],
+      ["Observation", work.card.observation], ["Related work", work.card.related_work], ["Limits", work.card.limits]]));
+  }
+  if (work.mechanisms && work.mechanisms.length) {
+    const mechanismDetails = el("details");
+    mechanismDetails.append(el("summary", "Mechanisms (" + work.mechanisms.length + ")"),
+      ...work.mechanisms.map(mechanism => mechanismCard(work, mechanism, false)));
+    inspector.append(mechanismDetails);
+  }
+  const relations = indexed.get(work.id);
+  inspector.append(relationList("Outgoing relations", relations.outgoing), relationList("Incoming relations", relations.incoming));
+}
+
+function relationMatches(link) {
+  if (!filter.value || !link.dataset.source) return true;
+  return paired.get(pairKey(link.dataset.source, link.dataset.target)).some(edge => edge.group === filter.value);
+}
+
+function updateNetwork() {
+  const terms = query.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  const matches = workSearchable.filter(work => terms.every(term => work.text.includes(term)));
+  const ids = new Set(matches.map(work => work.id));
+  $("#work-count").textContent = matches.length + " of " + data.works.length + " works";
+  const list = $("#works");
+  list.replaceChildren();
+  for (const {id} of matches) {
+    const work = workById.get(id);
+    const button = el("button", label(id), "work");
+    setCurrent(button, selection.work === id || selection.pair.includes(id));
+    button.dataset.workLink = id;
+    button.append(el("small", work.status.replaceAll("_", " ")));
+    list.append(button);
+  }
+  if (!matches.length) list.append(el("p", "No works match this search.", "muted"));
+  for (const link of matrixLinks) {
+    const {work, source, target} = link.dataset;
+    const active = Boolean(selection.work && [work, source, target].includes(selection.work))
+      || selection.pair.includes(work)
+      || (selection.pair.length && source === selection.pair[0] && target === selection.pair[1]);
+    link.classList.toggle("active", active);
+    link.classList.toggle("dim", ![work, source, target].some(id => ids.has(id)) || !relationMatches(link));
+  }
+}
+
+function readHash({ focus = false } = {}) {
+  const [route, ...args] = location.hash.slice(1).split("/");
+  let ids;
+  try { ids = args.map(decodeURIComponent); } catch { return; }
+  if (route === "work" && ids.length === 1 && workById.has(ids[0])) selection = {work: ids[0], pair: []};
+  else if (route === "pair" && ids.length === 2 && ids.every(id => workById.has(id))) {
+    selection = {work: "", pair: ids};
+  } else return;
+  inspector.scrollTop = 0;
+  renderInspector();
+  updateNetwork();
+  if (focus) inspector.focus({preventScroll: false});
+}
+
+function navigate(hash) {
+  if (location.hash !== hash) history.pushState(null, "", hash);
+  readHash({focus: true});
+}
+
+document.addEventListener("click", event => {
+  const link = event.target.closest("[data-work-link],.matrix-scroll svg a[data-work],.matrix-scroll svg a[data-source]");
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const work = link.dataset.workLink || link.dataset.work;
+  if (work) navigate(workHash(work));
+  else navigate("#pair/" + [link.dataset.source, link.dataset.target].map(encodeURIComponent).join("/"));
+});
+window.addEventListener("hashchange", () => readHash({focus: true}));
+query.addEventListener("input", updateNetwork);
+filter.addEventListener("change", () => { updateNetwork(); renderInspector(); });
+updateNetwork();
+readHash({focus: true});
+
+function renderTaxonomy() {
+  const tree = new Map();
+  const pathKey = path => JSON.stringify(path);
+  const taxonomy = new Map(data.taxonomy.map(item => [pathKey(item.path), item]));
+  const mechanisms = data.works.flatMap(work => (work.mechanisms || []).map(mechanism => ({work, mechanism})));
+  const root = $("#tree");
+  const detail = $("#mechanisms");
+  const buttons = [];
+  function selectPath(path) {
+    detail.replaceChildren(el("h3", pathText(path) || "Unclassified"));
+    const entry = taxonomy.get(pathKey(path));
+    if (entry) detail.append(definitions([["Axis", entry.axis], ["Criterion", entry.criterion], ["Boundary", entry.boundary]]));
+    const visible = mechanisms.filter(({mechanism}) => path.length
+      ? path.every((item, index) => mechanism.path[index] === item) : !mechanism.path.length);
+    if (!visible.length) detail.append(el("p", "No mechanisms recorded under this path.", "muted"));
+    else detail.append(...visible.map(({work, mechanism}) => mechanismCard(work, mechanism, true)));
+    for (const item of buttons) setCurrent(item.button, pathKey(item.path) === pathKey(path));
+  }
+  for (const path of [...data.taxonomy.map(item => item.path), ...mechanisms.map(({mechanism}) => mechanism.path)]) {
+    let branch = tree;
+    for (const segment of path) {
+      if (!branch.has(segment)) branch.set(segment, new Map());
+      branch = branch.get(segment);
+    }
+  }
+  function branchView(branch, prefix) {
+    const list = el("ul", undefined, "nav-tree");
+    for (const [segment, descendants] of branch) {
+      const row = el("li");
+      const path = [...prefix, segment];
+      const button = el("button", segment);
+      buttons.push({button, path});
+      button.addEventListener("click", () => selectPath(path));
+      row.append(button);
+      if (descendants.size) row.append(branchView(descendants, path));
+      list.append(row);
+    }
+    return list;
+  }
+  root.append(branchView(tree, []));
+  if (mechanisms.some(({mechanism}) => !mechanism.path.length)) {
+    const button = el("button", "Unclassified", "work");
+    buttons.push({button, path: []});
+    button.addEventListener("click", () => selectPath([]));
+    root.append(button);
+  }
+  if (buttons.length) selectPath(buttons[0].path);
+  else {
+    root.append(el("p", "No classification paths recorded.", "muted"));
+    detail.append(el("p", "No mechanisms recorded.", "muted"));
+  }
+}
+
+function renderGaps() {
+  const panel = $("#gap-matrix");
+  const detail = $("#gap-detail");
+  if (!data.gaps.length) {
+    panel.append(el("p", "No gap matrix recorded for this question.", "muted"));
+    detail.append(el("p", "No counter-search records available.", "muted"));
+    return;
+  }
+  const xs = [...new Set(data.gaps.map(gap => gap.x))];
+  const ys = [...new Set(data.gaps.map(gap => gap.y))];
+  const byCell = new Map(data.gaps.map(gap => [pairKey(gap.x, gap.y), gap]));
+  const table = el("table", undefined, "gap");
+  table.setAttribute("aria-label", "Gap status by recorded combinations");
+  const head = table.createTHead().insertRow();
+  head.append(el("th", "Combination"));
+  for (const x of xs) {
+    const th = el("th", x);
+    th.scope = "col";
+    head.append(th);
+  }
+  const body = table.createTBody();
+  for (const y of ys) {
+    const row = body.insertRow();
+    const th = el("th", y);
+    th.scope = "row";
+    row.append(th);
+    for (const x of xs) {
+      const gap = byCell.get(pairKey(x, y)) || {x, y, status: "unsearched"};
+      const button = el("button", data.gapLabels[gap.status]);
+      button.dataset.status = gap.status;
+      button.setAttribute("aria-label", [y, x, data.gapLabels[gap.status]].join(" · "));
+      button.addEventListener("click", () => {
+        for (const other of table.querySelectorAll("button[aria-current='true']")) setCurrent(other, false);
+        setCurrent(button, true);
+        detail.replaceChildren(el("h3", y + " × " + x), el("span", data.gapLabels[gap.status], "badge"));
+        const search = gap.counter_search || {};
+        detail.append(definitions([
+          ["Assessment evidence", gap.evidence ? evidenceText(gap.evidence) : undefined],
+          ["Counter-search scope", search.scope],
+          ["Counter-search evidence", search.evidence ? evidenceText(search.evidence) : undefined],
+        ]));
+        if (gap.ids && gap.ids.length) {
+          const links = el("ul");
+          for (const id of gap.ids) {
+            const item = el("li");
+            item.append(workLink(id));
+            links.append(item);
+          }
+          detail.append(el("h4", "Related works"), links);
+        }
+      });
+      row.insertCell().append(button);
+    }
+  }
+  panel.append(table);
+  detail.append(el("p", "Select a combination to inspect its search scope and evidence.", "muted"));
+}
+
+function renderResults() {
+  const results = data.results;
+  const observations = $("#observations");
+  if (!results.observations.length) {
+    observations.append(el("p", "No matched result observations recorded.", "muted"));
+    return;
+  }
+  const controls = $("#result-controls");
+  const selectMethod = el("select");
+  selectMethod.id = "method-filter";
+  selectMethod.append(new Option("All methods", ""));
+  for (const method of [...new Set(results.observations.map(row => row.method))].sort()) selectMethod.append(new Option(method, method));
+  const selectBaseline = el("select");
+  selectBaseline.id = "comparison-filter";
+  selectBaseline.append(new Option("Any comparison method", ""));
+  for (const method of [...new Set(results.observations.map(row => row.method))].sort()) selectBaseline.append(new Option(method, method));
+  const methodLabel = el("label", "Method");
+  methodLabel.htmlFor = selectMethod.id;
+  const comparatorLabel = el("label", "Compare with");
+  comparatorLabel.htmlFor = selectBaseline.id;
+  controls.append(methodLabel, selectMethod, comparatorLabel, selectBaseline);
+  const headingNames = ["Method", "Setting", "Metric", "Reported value", "Reference baseline", "Evidence"];
+  const settings = config => Object.entries(config).map(([key, value]) => key.replaceAll("_", " ") + " = " + value).join(" · ");
+  const signedDelta = delta => delta > 0 ? "+" + delta : String(delta).replace("-", "−");
+  function resultsTable(title, headers, rows) {
+    const table = el("table");
+    table.setAttribute("aria-label", title);
+    const head = table.createTHead().insertRow();
+    for (const name of headers) {
+      const th = el("th", name);
+      th.scope = "col";
+      head.append(th);
+    }
+    const body = table.createTBody();
+    for (const items of rows) {
+      const row = body.insertRow();
+      for (const item of items) {
+        const cell = row.insertCell();
+        if (item instanceof Node) cell.append(item);
+        else cell.textContent = item;
+      }
+    }
+    return table;
+  }
+  function refresh() {
+    const selected = selectMethod.value;
+    const comparator = selectBaseline.value;
+    const visible = results.observations.filter(row => (!selected || row.method === selected)
+      || (comparator && row.method === comparator));
+    const warnings = results.reversals.filter(item => {
+      const pair = [item.method_a, item.method_b];
+      return (!selected || pair.includes(selected)) && (!comparator || (pair.includes(comparator) && selected !== comparator));
+    });
+    $("#reversals").replaceChildren(el("h3", "Observed reversals (" + warnings.length + ")"));
+    if (!warnings.length) $("#reversals").append(el("p", "No sign reversals among matched points in this view.", "muted"));
+    for (const reversal of warnings) {
+      const first = reversal.points[0];
+      const warning = el("article", undefined, "warning");
+      warning.append(el("strong", reversal.method_a + " − " + reversal.method_b));
+      const fixed = Object.fromEntries(Object.entries(first.config).filter(([key]) => key !== reversal.axis));
+      warning.append(el("p", settings(fixed), "muted"));
+      const points = reversal.points.map(point =>
+        point.axis_value + " → " + signedDelta(point.delta) + " " + point.delta_unit);
+      warning.append(el("p", reversal.axis.replaceAll("_", " ") + " · " + points.join("  /  ")));
+      warning.append(sourceLine(first.source, first.locator, first.version));
+      $("#reversals").append(warning);
+    }
+    const comparisonPanel = $("#comparisons");
+    comparisonPanel.replaceChildren();
+    if (selected && comparator) {
+      const matches = results.comparisons.filter(item => {
+        const pair = [item.method_a, item.method_b];
+        return selected !== comparator && pair.includes(selected) && pair.includes(comparator);
+      });
+      comparisonPanel.append(el("h3", "Matched differences (" + matches.length + ")"));
+      if (matches.length) comparisonPanel.append(resultsTable(
+        "Matched differences",
+        ["Setting", selected, comparator, "Difference", "Evidence"],
+        matches.map(item => {
+          const order = item.method_a === selected;
+          return [settings(item.config), (order ? item.value_a : item.value_b) + " " + item.unit,
+            (order ? item.value_b : item.value_a) + " " + item.unit,
+            signedDelta(order ? item.delta : -item.delta) + " " + item.delta_unit,
+            sourceLine(item.source, item.locator, item.version)];
+        })
+      ));
+      else comparisonPanel.append(el("p", "No settings match for this pair.", "muted"));
+    }
+    const rows = visible.map(result => {
+      const sd = result.sd == null ? "" : " · SD " + result.sd;
+      return [result.method, settings(result.config), result.metric, result.value + " " + result.unit + sd,
+        settings(result.baseline), sourceLine(result.source, result.locator, result.version)];
+    });
+    observations.replaceChildren(el("h3", "Reported observations (" + visible.length + ")"),
+      resultsTable("Reported result observations", headingNames, rows));
+  }
+  selectMethod.addEventListener("change", refresh);
+  selectBaseline.addEventListener("change", refresh);
+  refresh();
+}
+renderTaxonomy();
+renderGaps();
+renderResults();
+</script>
+</body>
+</html>
